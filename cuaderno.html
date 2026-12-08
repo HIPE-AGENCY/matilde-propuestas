@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Matilde García Marino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Courier+Prime&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: una artista bióloga enseñando su mesa de trabajo
+   IDEA la mesa de una naturalista: pliegos de herbario sobre una plancha de corte, con cartela mecanografiada
+   PICTURE la mesa entera, que se arrastra; una lupa revela el dibujo bajo cada pieza
+   COLOUR plancha verde noche, papel blanco, tinta, azul Klein (su pigmento) como único acento
+   TYPE Instrument Serif para nombres, Courier Prime para cartelas, Inter para la interfaz
+   LAYOUT mesa a pantalla completa; marca arriba a la izquierda, ordenar abajo al centro; en móvil igual, con barra compacta */
+:root{color-scheme:dark;--bench:#1c2420;--grid:rgba(235,240,230,.055);--paper:#f7f6f1;--ink:#1b1d1a;--type:#3a3c36;--klein:#2140d8;--soft:rgba(247,246,241,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bench);color:var(--paper);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--klein);outline-offset:3px}
+.view{position:fixed;inset:0;cursor:grab;touch-action:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px}
+.view.dragging{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:2800px;height:1920px;transform-origin:0 0}
+.world.glide{transition:transform .9s cubic-bezier(.65,0,.25,1)}
+.it{position:absolute;left:0;top:0;transition:transform .9s cubic-bezier(.65,0,.25,1),opacity .6s,width .9s cubic-bezier(.65,0,.25,1);will-change:transform}
+.sheet{display:block;background:var(--paper);color:var(--ink);padding:12px 12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.25),0 18px 30px -18px rgba(0,0,0,.6);text-decoration:none;position:relative}
+.sheet::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(226,220,198,.78);transform:rotate(-2deg)}
+a.sheet:hover{box-shadow:0 1px 0 rgba(0,0,0,.25),0 26px 40px -18px rgba(0,0,0,.75)}
+.fig{position:relative;overflow:hidden;background:#e9e7df}
+.fig img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.fig .under{position:absolute;inset:0;background:#fbfaf6;clip-path:circle(0 at var(--lx,50%) var(--ly,50%));object-fit:cover}
+.fig.lens .under{clip-path:circle(var(--lr,72px) at var(--lx) var(--ly))}
+.fig.lens{cursor:none}
+.label{margin-top:10px;border:1px solid #9a9a90;padding:7px 9px;font:12.5px/1.45 "Courier Prime",monospace;color:var(--type)}
+.label b{display:block;font:22px/1.1 "Instrument Serif",serif;color:var(--ink);font-weight:400;margin-bottom:3px}
+.label .no{float:right;font-size:11px}
+.title-card{background:transparent;box-shadow:none;color:var(--paper);padding:0}
+.title-card::before{display:none}
+.title-card h1{font:400 clamp(54px,6vw,76px)/.95 "Instrument Serif",serif;margin:0;letter-spacing:-.01em}
+.title-card h1 i{color:#c9d2ff}
+.title-card p{margin:14px 0 0;color:var(--soft);font-size:15px;max-width:26em}
+.note{background:transparent;box-shadow:none;padding:0}
+.note::before{display:none}
+.note .fig{background:#fbfaf6;padding:8px}
+.note .fig img{object-fit:contain}
+.note span{display:block;margin-top:8px;font:12.5px "Courier Prime",monospace;color:var(--soft)}
+.blank{background:repeating-linear-gradient(#fbfaf6 0 27px,#cfd6e8 27px 28px);min-height:300px;padding:28px 22px}
+.blank b{font:400 30px/1.1 "Instrument Serif",serif;display:block}
+.blank span{display:inline-block;margin-top:16px;color:var(--klein);font-size:14px}
+.matilde p{margin:10px 2px 0;font:20px/1.2 "Instrument Serif",serif}
+.glabel{position:absolute;left:0;top:0;font:italic 400 34px/1 "Instrument Serif",serif;color:var(--paper);opacity:0;transition:opacity .6s .3s;pointer-events:none;white-space:nowrap}
+.glabel small{display:block;font:12px Inter,sans-serif;font-style:normal;color:var(--soft);margin-top:6px}
+.grouped .glabel{opacity:1}
+.grouped .it.out{opacity:0;pointer-events:none}
+.ring{position:fixed;left:0;top:0;border:1.5px solid var(--klein);border-radius:50%;pointer-events:none;z-index:20;opacity:0;transition:opacity .2s;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.ring.on{opacity:1}
+.ring span{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);background:var(--klein);color:#fff;font-size:12px;padding:2px 8px;white-space:nowrap}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px max(2.4vw,16px) 34px;pointer-events:none;z-index:10;background:linear-gradient(var(--bench) 55%,rgba(28,36,32,0))}
+.top>*{pointer-events:auto}
+.brand{font:400 24px/1 "Instrument Serif",serif}
+.brand small{display:block;font:12px Inter,sans-serif;color:var(--soft);margin-top:5px}
+.back{font-size:14px;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;color:var(--soft)}
+.acts{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--paper);white-space:nowrap}
+.pill:hover{background:var(--klein);border-color:var(--klein);color:#fff}
+.pill.ghost{background:transparent;color:var(--paper);border-color:rgba(247,246,241,.5)}
+.pill.ghost:hover{border-color:var(--paper);background:rgba(255,255,255,.08)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;background:rgba(20,26,23,.9);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);z-index:10;max-width:calc(100% - 24px);overflow-x:auto}
+.bar .lab{font-size:13px;color:var(--soft);padding:0 8px 0 10px;white-space:nowrap}
+.bar button{border:0;background:transparent;padding:0 14px;height:40px;cursor:pointer;white-space:nowrap;font-size:14px}
+.bar button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.bar button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.08)}
+.bar .sep{width:1px;height:24px;background:rgba(255,255,255,.15);margin:0 4px;flex:none}
+.bar .ic{width:40px;padding:0;font-size:18px}
+.hint{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:12px 16px;font-size:14px;z-index:9;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);transition:opacity .6s}
+.hint b{font-weight:500}
+.hint.gone{opacity:0;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(14,18,16,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:max(2vw,12px)}
+.ov.open{display:flex}
+.card{background:var(--paper);color:var(--ink);width:min(1180px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);position:relative;animation:up .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:var(--paper);cursor:pointer;font-size:22px;z-index:2}
+.stage{background:#ecebe5;display:flex;flex-direction:column}
+.frames{position:relative;flex:1;min-height:min(62vh,560px)}
+.frames img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;opacity:0}
+.meta{padding:14px 18px 18px}
+.meta input{width:100%;accent-color:var(--klein);height:28px}
+.steps{display:flex;justify-content:space-between;gap:6px;font:12.5px "Courier Prime",monospace}
+.steps button{border:0;background:none;padding:6px 0;cursor:pointer;color:var(--type)}
+.steps button.on{color:var(--klein);text-decoration:underline;text-underline-offset:4px}
+.info{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:14px}
+.info h2{font:400 clamp(38px,4vw,54px)/1 "Instrument Serif",serif;margin:0}
+.info .disc{margin:0;color:var(--type)}
+.info .tbl{border:1px solid #9a9a90;font:13.5px/1.5 "Courier Prime",monospace;color:var(--type);padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.info .tbl dt{color:#6c6d66}
+.info .tbl dd{margin:0}
+.info p.d{margin:0;font-size:16px;line-height:1.6;max-width:34em}
+.btn{align-self:flex-start;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 18px;text-decoration:none;cursor:pointer;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.small{font-size:13px;color:#6c6d66;margin:0}
+.write{grid-template-columns:1fr;width:min(720px,100%)}
+.write .info{background:repeating-linear-gradient(var(--paper) 0 31px,#cfd6e8 31px 32px)}
+.write textarea{width:100%;min-height:180px;border:0;background:transparent;font:22px/32px "Instrument Serif",serif;resize:vertical;padding:0}
+.write .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.write input{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:8px 0;font-size:16px}
+.write label{font-size:13px;color:#6c6d66}
+.sent{color:var(--klein);margin:0;font-size:15px}
+@media (max-width:600px){.hide-s{display:none}}
+@media (max-width:820px){.card{grid-template-columns:1fr}.frames{min-height:44vh}.bar .lab{display:none}.hint{bottom:78px;font-size:13px;gap:8px}.brand{font-size:20px}.write .row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.it,.world.glide,.glabel,.card,.hint{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="view" id="view" aria-label="Mesa de trabajo. Arrastra para recorrerla.">
+  <div class="world" id="world"></div>
+</div>
+<div class="ring" id="ring" aria-hidden="true"><span>debajo</span></div>
+
+<header class="top">
+  <div class="brand">Matilde García Marino<small>Artista y bióloga · Madrid</small></div>
+  <nav class="acts" aria-label="Accesos">
+    <a class="back" href="index.html">← Propuestas</a>
+    <a class="pill ghost hide-s" href="#matilde">Sobre Matilde</a>
+    <a class="pill" href="#pagina-en-blanco">Hablemos</a>
+  </nav>
+</header>
+
+<div class="hint" id="hint"><span><b>Arrastra</b> para recorrer la mesa</span><span id="hl"><b>Pasa el cursor</b> por una pieza para ver lo que hay debajo</span><span><b>Ordénala</b> abajo</span></div>
+
+<nav class="bar" aria-label="Ordenar la mesa">
+  <span class="lab">Ordenar</span>
+  <button type="button" data-mode="mesa" aria-pressed="true">Libre</button>
+  <button type="button" data-mode="materia" aria-pressed="false">Materia</button>
+  <button type="button" data-mode="gesto" aria-pressed="false">Gesto</button>
+  <button type="button" data-mode="escala" aria-pressed="false">Escala</button>
+  <span class="sep"></span>
+  <button type="button" class="ic" id="zout" aria-label="Alejar">−</button>
+  <button type="button" class="ic" id="zin" aria-label="Acercar">+</button>
+</nav>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="card" id="card"></div></div>
+
+<script>
+{
+const P = 'img/';
+// Piezas y proyectos reales (textos de la web). Materia, gesto y escala: clasificación de ejemplo.
+const SPEC = [
+  {id:'vid-viva',t:'Vid viva',disc:'Colección escultórica',origen:'Cepa de vid y soporte metálico',materia:'Vid',gesto:'Conservar',escala:'Objeto',top:['vid-viva-01',840,1100],under:'vid-dibujo-cepa',ul:'el dibujo',imgs:[['vid-dibujo-cepa','Dibujo'],['vid-viva-01','Pieza']],d:'La vid dibuja sus propias formas. En esta colección, una intervención mínima permite descubrir las curvas, los nudos y las texturas que el tiempo ha dejado en cada cepa. Sobre un soporte metálico, la madera adquiere una presencia escultórica.'},
+  {id:'savia-cromatica',t:'Savia cromática',disc:'Colección escultórica',origen:'Cepas de vid intervenidas cromáticamente',materia:'Vid',gesto:'Transformar',escala:'Objeto',top:['savia-magenta-01',825,1100],under:'savia-azul-klein',ul:'otro color',imgs:[['pigmentos','Pigmento'],['savia-magenta-textura','Textura'],['savia-magenta-01','Pieza'],['savia-azul-klein','Pieza'],['savia-magenta-interior','En un interior']],d:'Cada cepa contiene una forma irrepetible. El color, la textura y la intervención artística permiten descubrir otras maneras de mirarla. Brillos intensos, superficies aterciopeladas, collage y nuevas exploraciones materiales forman parte de una colección que permanece abierta a lo inesperado.'},
+  {id:'orbita-negra',t:'Órbita negra',disc:'Mesa escultórica',origen:'Mármol negro y estructura metálica',materia:'Piedra',gesto:'Construir',escala:'Mueble',top:['orbita-negra-01',763,1100],under:'equilibrio-contexto-01',ul:'en su lugar',imgs:[['orbita-negra-01','Pieza'],['equilibrio-contexto-01','En su lugar']],d:'Las vetas del mármol negro recorren una superficie de líneas curvas. La piedra y el metal encuentran un equilibrio entre peso y ligereza visual. Una mesa que invita a mirar tanto como a usar.'},
+  {id:'equilibrio-en-acero',t:'Equilibrio en acero',disc:'Colección de mesas',origen:'Acero plegado',materia:'Metal',gesto:'Construir',escala:'Mueble',top:['equilibrio-acero-01',1100,825],under:'equilibrio-croquis',ul:'el croquis',imgs:[['equilibrio-croquis','Croquis'],['equilibrio-acero-01','Pieza'],['equilibrio-contexto-02','En su lugar']],d:'Un pliegue cambia la manera de entender una superficie. Estas mesas nacen del encuentro entre planos de acero, donde la geometría resuelve a la vez la estructura y la función. Su fuerza reside en la sencillez de las líneas.'},
+  {id:'bosque-de-hierro',t:'Bosque de hierro',disc:'Escultura de gran formato',origen:'Hierro forjado · pieza única',materia:'Metal',gesto:'Construir',escala:'Espacio',top:['bosque-hierro-taller',714,1062],under:'bosque-hierro-croquis',ul:'el croquis',imgs:[['bosque-hierro-croquis','Croquis'],['bosque-hierro-forja','En la forja'],['bosque-hierro-taller','Pieza']],d:'El hierro dibuja en el aire la arquitectura de un árbol. Entre ramificaciones, líneas y vacíos aparece una escultura que establece su propia relación con el espacio.'},
+  {id:'jardines-para-habitar',t:'Jardines para habitar',disc:'Paisaje · Propuesta visual',origen:'Vegetación, madera y materiales minerales',materia:'Planta',gesto:'Cultivar',escala:'Paisaje',top:['jardines-02',1100,1092],under:'estudio-paisaje',ul:'el estudio',imgs:[['estudio-paisaje','Estudio'],['jardines-02','Propuesta']],d:'Vegetación, madera y superficies minerales construyen un recorrido. El proyecto explora cómo los desniveles, las texturas y el ritmo de las plantas acompañan la manera de habitar un jardín.'},
+  {id:'el-jardin-por-venir',t:'El jardín por venir',disc:'Dibujo · Estudio de paisaje',origen:'Dibujo sobre papel',materia:'Papel',gesto:'Dibujar',escala:'Paisaje',top:['jardin-por-venir',506,454],under:'jardin-formas-vegetales',ul:'las formas',imgs:[['jardin-formas-vegetales','Formas vegetales'],['jardin-por-venir','Dibujo']],d:'Antes de existir, un jardín puede recorrerse sobre el papel. El dibujo ensaya escalas, relaciones entre vegetación y arquitectura y posibles recorridos.'},
+  {id:'espacios-para-habitar',t:'Espacios para habitar',disc:'Espacios · Casa nº 1',origen:'Luz, materiales, mobiliario y arte',materia:'Luz',gesto:'Construir',escala:'Espacio',top:['espacios-01',602,1100],under:'espacios-03',ul:'otra estancia',imgs:[['espacios-01','Espacio'],['espacios-02','Espacio'],['espacios-03','Espacio'],['espacios-04','Espacio'],['espacios-05','Espacio']],d:'Intervenciones en espacios residenciales y profesionales donde la luz, los materiales, el mobiliario y el arte dialogan con la arquitectura.'},
+  {id:'paisajes-vivos',t:'Paisajes vivos',disc:'Paisaje · Museo del Vino de Valbuena',origen:'Vegetación, arquitectura y recorrido',materia:'Planta',gesto:'Cultivar',escala:'Paisaje',top:['paisajes-vivos-01',1100,814],under:'paisaje-vegetacion',ul:'la vegetación',imgs:[['paisaje-vegetacion','Jardín'],['paisajes-vivos-01','En su lugar']],d:'Diseño de jardines y espacios exteriores a partir de la vegetación, la arquitectura y el recorrido.'},
+  {id:'la-belleza-de-lo-invisible',t:'La belleza de lo invisible',disc:'Investigación · 2026',origen:'Dibujo, alzado y luz',materia:'Papel',gesto:'Dibujar',escala:'Espacio',top:['investigacion-luz-reflejo',396,357],under:'investigacion-dibujo',ul:'el dibujo',imgs:[['investigacion-dibujo','Dibujo'],['investigacion-alzado','Alzado'],['investigacion-luz-reflejo','Luz']],d:'¿Qué forma tendrá la belleza cuando mantenerla intacta deje de ser sostenible?'},
+  {id:'empiria',t:'Empiria',disc:'Dirección creativa · Empiria',origen:'Diseño olfativo, identidad y producto',materia:'Aroma',gesto:'Transformar',escala:'Objeto',top:['empiria-01',232,309],under:'empiria-materia',ul:'la materia',imgs:[['empiria-materia','Materia'],['empiria-cromatico','Color'],['empiria-02','Producto'],['empiria-01','Producto'],['empiria-identidad','Identidad']],d:'Diseño olfativo, identidad visual y diseño de producto. Empiria explora la naturaleza a través del olfato.'},
+  {id:'luz-de-invierno',t:'Luz de invierno',disc:'Dirección creativa',origen:'Estructura metálica, luz y vegetación',materia:'Metal',gesto:'Construir',escala:'Espacio',top:['arbol-navidad-01',733,1100],under:'arbol-navidad-croquis',ul:'el croquis',imgs:[['arbol-navidad-croquis','Croquis'],['arbol-navidad-taller','Taller'],['arbol-navidad-montaje','Montaje'],['arbol-navidad-01','Pieza'],['arbol-navidad-estrella','Detalle']],d:'Una estructura metálica que se convierte en árbol con luz, vegetación y elementos suspendidos. Para hoteles, restaurantes, tiendas, empresas y espacios privados.'}
+];
+SPEC.forEach((s,i)=>s.n=String(i+1).padStart(2,'0'));
+const NOTES = {
+  n1:['vid-dibujo-forma',520,245,'Dibujo · Vid viva'],
+  n2:['investigacion-alzado',675,168,'Alzado · La belleza de lo invisible'],
+  n3:['equilibrio-estudio-mesas',506,570,'Estudio · Equilibrio en acero'],
+  n4:['savia-estudio-klein-magenta',694,349,'Estudio de color · Savia cromática'],
+  n5:['arbol-navidad-taller',1100,789,'Taller · Luz de invierno']
+};
+// Mesa libre: rejilla de 5×4 celdas con un poco de desorden.
+const GRID = [
+  ['espacios-para-habitar','n1','luz-de-invierno','empiria','jardines-para-habitar'],
+  ['bosque-de-hierro','vid-viva','TITLE','savia-cromatica','n2'],
+  ['n3','la-belleza-de-lo-invisible','equilibrio-en-acero','orbita-negra','el-jardin-por-venir'],
+  ['paisajes-vivos','n4','BLANK','MATILDE','n5']
+];
+const CW=560,CH=480;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const widthFor=(w,h)=>{const r=h/w;return r>1.2?230:r<.8?330:270};
+
+const world=document.getElementById('world'),view=document.getElementById('view');
+const items=[];
+GRID.forEach((row,ry)=>row.forEach((key,cx)=>{
+  const el=document.createElement('div');el.className='it';
+  let w=280,h=300,html='',spec=null;
+  if(key==='TITLE'){w=460;h=380;html=`<div class="sheet title-card"><h1>Matilde<br>García <i>Marino</i></h1><p>Artista y bióloga en Madrid. Escultura, objetos y mobiliario, espacios, paisaje y dirección creativa desde la naturaleza.</p><div class="cta-row"><a class="pill" href="#pagina-en-blanco">Encargar una obra</a><a class="pill ghost" href="#matilde">Conocer a Matilde</a></div></div>`}
+  else if(key==='BLANK'){w=290;h=320;html=`<a class="sheet blank" href="#pagina-en-blanco"><b>Hay obras que todavía no existen.</b><span>Escribe la primera nota →</span></a>`}
+  else if(key==='MATILDE'){w=330;h=330;html=`<a class="sheet matilde" href="#matilde"><div class="fig" style="aspect-ratio:1100/733"><img src="${P}matilde-estudio.webp" alt="Matilde dibujando en su estudio" loading="lazy"></div><p>Artista. Bióloga. Una misma curiosidad.</p></a>`}
+  else if(NOTES[key]){const [src,iw,ih,cap]=NOTES[key];w=Math.round(widthFor(iw,ih)*.9);h=w*ih/iw+40;html=`<div class="sheet note"><div class="fig" style="aspect-ratio:${iw}/${ih}"><img src="${P}${src}.webp" alt="" loading="lazy"></div><span>${esc(cap)}</span></div>`}
+  else{spec=SPEC.find(s=>s.id===key);const [src,iw,ih]=spec.top;w=widthFor(iw,ih);h=w*ih/iw+110;
+    html=`<a class="sheet" href="#${spec.id}"><div class="fig" style="aspect-ratio:${iw}/${ih}" data-ul="${esc(spec.ul)}"><img src="${P}${src}.webp" alt="${esc(spec.t)}" loading="lazy"><img class="under" src="${P}${spec.under}.webp" alt="" loading="lazy"></div><div class="label"><span class="no">Nº ${spec.n}</span><b>${esc(spec.t)}</b>${esc(spec.materia)} · ${esc(spec.gesto).toLowerCase()} · ${esc(spec.escala).toLowerCase()}</div></a>`}
+  el.innerHTML=html;el.style.width=w+'px';
+  const r=key==='TITLE'?0:(rnd()-.5)*6;
+  const x=cx*CW+(CW-w)/2+(key==='TITLE'?0:(rnd()-.5)*90),y=ry*CH+(CH-h)/2+(key==='TITLE'?0:(rnd()-.5)*70);
+  const it={el,key,spec,w,h,home:{x,y,r,w}};items.push(it);world.appendChild(el);place(it,it.home);
+}));
+function place(it,p){it.el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r||0}deg)`;it.el.style.width=p.w+'px'}
+
+// Cámara
+let cam={x:0,y:0,s:1};
+const apply=(glide)=>{world.classList.toggle('glide',!!glide);world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`};
+const fitTo=(bx,by,bw,bh,glide)=>{const vw=innerWidth,top=96,vh=innerHeight-top-96;cam.s=Math.max(.32,Math.min(1,vw/(bw+80),vh/(bh+40)));cam.x=vw/2-(bx+bw/2)*cam.s;cam.y=top+Math.max(0,(vh-bh*cam.s)/2)-by*cam.s;apply(glide)};
+const home=(glide)=>{const vw=innerWidth;const s=vw<700?.55:Math.max(.55,Math.min(1,vw/1900,innerHeight/1150));cam.s=s;cam.x=vw/2-(2*CW+CW/2)*s;cam.y=innerHeight/2-(CH*1.55)*s;apply(glide)};
+home(false);
+
+// Arrastrar, con inercia
+const hint=document.getElementById('hint');if(matchMedia('(pointer: coarse)').matches)document.getElementById('hl').innerHTML='<b>Mantén pulsada</b> una pieza para ver lo que hay debajo';let hintT=setTimeout(()=>hint.classList.add('gone'),12000);
+let drag=null,moved=0,vel={x:0,y:0},raf=0,lensTouch=false,pressT=0;
+view.addEventListener('pointerdown',e=>{if(e.button!==0)return;cancelAnimationFrame(raf);drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;vel={x:0,y:0};
+  if(e.pointerType==='touch'){const f=e.target.closest('.fig');if(f&&f.querySelector('.under')){clearTimeout(pressT);pressT=setTimeout(()=>{if(moved<8){lensTouch=true;lensAt(f,e.clientX,e.clientY)}},280)}}});
+addEventListener('pointermove',e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(lensTouch){const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('.fig');if(f&&f.querySelector('.under'))lensAt(f,e.clientX,e.clientY);return}
+    moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){view.classList.add('dragging');if(!hint.classList.contains('gone')){hint.classList.add('gone');clearTimeout(hintT)}}
+    const now=performance.now(),dt=Math.max(1,now-drag.t);vel={x:dx/dt*16,y:dy/dt*16};cam.x+=dx;cam.y+=dy;apply(false);drag={x:e.clientX,y:e.clientY,t:now}}
+  if(e.pointerType==='mouse')hover(e);
+});
+addEventListener('pointerup',()=>{clearTimeout(pressT);if(lensTouch){lensTouch=false;lensOff()}
+  if(!drag)return;drag=null;view.classList.remove('dragging');
+  if(moved>6&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const step=()=>{vel.x*=.92;vel.y*=.92;cam.x+=vel.x;cam.y+=vel.y;apply(false);if(Math.abs(vel.x)+Math.abs(vel.y)>.4)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}});
+view.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+view.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(raf);
+  if(e.ctrlKey){zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.01))}else{cam.x-=e.deltaX;cam.y-=e.deltaY;apply(false)}
+  if(!hint.classList.contains('gone'))hint.classList.add('gone')},{passive:false});
+const zoomAt=(px,py,f)=>{const s=Math.max(.32,Math.min(1.6,cam.s*f));cam.x=px-(px-cam.x)*s/cam.s;cam.y=py-(py-cam.y)*s/cam.s;cam.s=s;apply(false)};
+document.getElementById('zin').onclick=()=>{zoomAt(innerWidth/2,innerHeight/2,1.25);world.classList.add('glide')};
+document.getElementById('zout').onclick=()=>{zoomAt(innerWidth/2,innerHeight/2,.8);world.classList.add('glide')};
+addEventListener('keydown',e=>{if(ov.classList.contains('open'))return;const k={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];if(k&&!e.target.closest('input,textarea')){cam.x+=k[0];cam.y+=k[1];apply(true)}});
+// Con teclado: la pieza enfocada se trae a la vista
+world.addEventListener('focusin',e=>{const it=items.find(i=>i.el.contains(e.target));if(!it)return;const r=it.el.getBoundingClientRect();if(r.left<0||r.top<60||r.right>innerWidth||r.bottom>innerHeight-80){cam.x+=innerWidth/2-(r.left+r.width/2);cam.y+=innerHeight/2-(r.top+r.height/2);apply(true)}});
+
+// Lupa
+const ring=document.getElementById('ring'),R=72;let lensFig=null;
+function lensAt(f,cx,cy){if(lensFig&&lensFig!==f)lensFig.classList.remove('lens');lensFig=f;const r=f.getBoundingClientRect(),k=f.offsetWidth/r.width;
+  f.style.setProperty('--lx',((cx-r.left)*k)+'px');f.style.setProperty('--ly',((cy-r.top)*k)+'px');f.style.setProperty('--lr',(R*k)+'px');f.classList.add('lens');
+  const d=R*2;ring.style.width=ring.style.height=d+'px';ring.style.transform=`translate(${cx-R}px,${cy-R}px)`;ring.querySelector('span').textContent=f.dataset.ul||'debajo';ring.classList.add('on')}
+function lensOff(){if(lensFig)lensFig.classList.remove('lens');lensFig=null;ring.classList.remove('on')}
+function hover(e){if(drag&&moved>6){lensOff();return}const f=e.target.closest?.('.fig');if(f&&f.querySelector('.under'))lensAt(f,e.clientX,e.clientY);else lensOff()}
+
+// Ordenar la mesa
+const labels=[];
+const setMode=(mode)=>{document.querySelectorAll('.bar [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  labels.forEach(l=>l.remove());labels.length=0;
+  if(mode==='mesa'){view.classList.remove('grouped');items.forEach(it=>{it.el.classList.remove('out');place(it,it.home)});home(true);return}
+  view.classList.add('grouped');
+  const groups=[];SPEC.forEach(s=>{if(!groups.includes(s[mode]))groups.push(s[mode])});
+  const colW=230,gap=70,iw=200,x0=200,y0=420;let maxH=0;
+  groups.forEach((g,gi)=>{const x=x0+gi*(colW+gap);let y=y0;
+    const lab=document.createElement('div');lab.className='glabel';const n=SPEC.filter(s=>s[mode]===g).length;lab.innerHTML=`${esc(g)}<small>${n} ${n===1?'pieza':'piezas'}</small>`;lab.style.transform=`translate(${x}px,${y0-90}px)`;world.appendChild(lab);labels.push(lab);
+    items.filter(it=>it.spec&&it.spec[mode]===g).forEach(it=>{const [,a,b]=it.spec.top;place(it,{x,y,r:0,w:iw});y+=iw*b/a+104+30});maxH=Math.max(maxH,y-y0)});
+  items.forEach(it=>it.el.classList.toggle('out',!it.spec));
+  fitTo(x0,y0-90,groups.length*(colW+gap)-gap,maxH+90,true)};
+document.querySelectorAll('.bar [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+addEventListener('resize',()=>{const m=document.querySelector('.bar [aria-pressed=true]').dataset.mode;setMode(m)});
+
+// Fichas: cada pieza tiene su propia dirección (#vid-viva)
+const ov=document.getElementById('ov'),card=document.getElementById('card');let lastFocus=null,openedHere=false;
+const close=()=>{if(openedHere){openedHere=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);render()}};
+function blend(v,frames){const i=Math.floor(v),f=v-i;frames.forEach((im,k)=>im.style.opacity=k===i?1-f:k===i+1?f:0)}
+function render(){const id=decodeURIComponent(location.hash.slice(1));const s=SPEC.find(x=>x.id===id);
+  if(!s&&id!=='pagina-en-blanco'&&id!=='matilde'){ov.classList.remove('open');card.innerHTML='';lastFocus?.focus?.();return}
+  if(!ov.classList.contains('open'))lastFocus=document.activeElement;
+  card.className='card';
+  if(s){const n=s.imgs.length;
+    card.innerHTML=`<button class="x" type="button" aria-label="Cerrar">×</button>
+    <div class="stage"><div class="frames">${s.imgs.map(([src,l])=>`<img src="${P}${src}.webp" alt="${esc(s.t)}: ${esc(l)}">`).join('')}</div>
+    <div class="meta"><input type="range" id="mt" min="0" max="${n-1}" step="0.01" value="0" aria-label="Metamorfosis de la pieza">
+    <div class="steps">${s.imgs.map(([,l],k)=>`<button type="button" data-k="${k}">${esc(l)}</button>`).join('')}</div></div></div>
+    <div class="info"><p class="small">Nº ${s.n}</p><h2 id="ovt">${esc(s.t)}</h2><p class="disc">${esc(s.disc)}</p>
+    <dl class="tbl"><dt>Origen</dt><dd>${esc(s.origen)}</dd><dt>Materia</dt><dd>${esc(s.materia)}</dd><dt>Gesto</dt><dd>${esc(s.gesto)}</dd><dt>Escala</dt><dd>${esc(s.escala)}</dd><dt>Procedencia</dt><dd>a confirmar</dd><dt>Precio</dt><dd>bajo consulta</dd></dl>
+    <p class="d">${esc(s.d)}</p><div class="btns"><a class="btn" href="#pagina-en-blanco">Consultar esta pieza</a><button class="btn ghost" type="button" data-more>Más piezas de ${esc(s.materia).toLowerCase()}</button></div>
+    <p class="small">Desliza la barra: la pieza pasa del proceso a la obra. En la web final iría del hallazgo a su lugar.</p></div>`;
+    const frames=[...card.querySelectorAll('.frames img')],mt=card.querySelector('#mt'),steps=[...card.querySelectorAll('.steps button')];
+    const set=v=>{mt.value=v;blend(+v,frames);const k=Math.round(v);steps.forEach((b,j)=>b.classList.toggle('on',j===k))};
+    card.querySelector('[data-more]').onclick=()=>{close();setMode('materia')};
+    const start=s.imgs.findIndex(x=>x[1]==='Pieza');set(start<0?0:start);
+    mt.oninput=()=>set(mt.value);
+    let anim=0;steps.forEach(b=>b.onclick=()=>{cancelAnimationFrame(anim);const to=+b.dataset.k,from=+mt.value,t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:700;
+      const st=t=>{const p=Math.min(1,(t-t0)/D),e=p<.5?2*p*p:1-(-2*p+2)**2/2;set(from+(to-from)*e);if(p<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)});
+  }else if(id==='matilde'){
+    card.innerHTML=`<button class="x" type="button" aria-label="Cerrar">×</button><div class="stage"><div class="frames"><img src="${P}matilde-taller.webp" alt="Matilde en el taller" style="opacity:1"></div></div>
+    <div class="info"><p class="small">Quién está detrás de la obra</p><h2 id="ovt">Artista. Bióloga. Una misma curiosidad.</h2>
+    <p class="d">Soy Matilde. Soy doctora y bióloga. Mi formación científica me ha enseñado a observar estructuras, procesos y transformaciones. Esa manera de mirar también está presente en mi trabajo artístico.</p>
+    <p class="d">A través de la escultura y el diseño exploro qué sucede cuando conservo una forma, la transformo o la sitúo en otro contexto. Mi experiencia en investigación y dirección de proyectos acompaña esa práctica: observar, preguntar, probar y dar forma.</p>
+    <div class="btns"><a class="btn" href="#pagina-en-blanco">Escribir a Matilde</a><button class="btn ghost" type="button" id="book">Descargar su book</button></div><p class="small" id="bookmsg" hidden>Prototipo: en la web final, aquí se descarga su book en PDF.</p></div>`;
+    card.querySelector('#book').onclick=()=>{card.querySelector('#bookmsg').hidden=false};
+  }else{card.className='card write';
+    card.innerHTML=`<button class="x" type="button" aria-label="Cerrar">×</button><form class="info" id="wf"><p class="small">Página en blanco</p><h2 id="ovt">Hay obras que todavía no existen.</h2>
+    <p class="d">Algunas nacen de un lugar, de una conversación o de una manera distinta de imaginar el espacio. Escribe aquí la primera nota.</p>
+    <label for="wn">Tu nota</label><textarea id="wn" placeholder="Me gustaría una pieza para…"></textarea>
+    <div class="row"><div><label for="wname">Nombre</label><input id="wname" autocomplete="name"></div><div><label for="wmail">Correo</label><input id="wmail" type="email" autocomplete="email"></div></div>
+    <button class="btn" type="submit">Dejar la nota</button><p class="sent" id="ws" hidden>Esto es un prototipo: la nota no se envía. En la web final le llegaría a Matilde.</p></form>`;
+    card.querySelector('#wf').onsubmit=e=>{e.preventDefault();card.querySelector('#ws').hidden=false};
+  }
+  card.querySelector('.x').onclick=close;ov.classList.add('open');lensOff();setTimeout(()=>card.querySelector('.x').focus(),30)}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}
+  if(e.key==='Tab'){const f=[...card.querySelectorAll('a[href],button,input,textarea')];if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1)openedHere=true},true);
+addEventListener('hashchange',render);render();
+}
+</script>
+</body>
+</html>

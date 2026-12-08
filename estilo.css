@@ -1,0 +1,110 @@
+/* VOICE occasion, sereno: Màxim le enseña a Matilde tres caminos para su web
+   IDEA un árbol dibujado a lápiz, como sus croquis: un tronco (su obra) y tres ramas (las opciones)
+   PICTURE la vid que crece hacia la derecha y acaba en tres medallones con su obra
+   COLOUR papel de su web, tinta, azul Klein de su pigmento como acento
+   TYPE Bodoni Moda (su web) + DM Sans
+   LAYOUT árbol a la izquierda y opciones en sus puntas; en móvil, las ramas se apilan con la vid a la izquierda */
+:root{color-scheme:light;--bg:#faf9f6;--bg2:#f2eee5;--ink:#252622;--grey:#686960;--line:#dcd8cd;--klein:#1f3fd6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--klein);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.serif{font-family:"Bodoni Moda",Georgia,serif;font-weight:400}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px;font-size:14px}
+.top .who{font-family:"Bodoni Moda",Georgia,serif;font-size:19px}
+.top .who small{display:block;font-family:"DM Sans",sans-serif;font-size:13px;color:var(--grey)}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--grey)}
+.top nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.top nav a:hover{color:var(--ink)}
+h1{font:400 clamp(36px,5vw,60px)/1.05 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:400 clamp(26px,3vw,36px)/1.1 "Bodoni Moda",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h3{font:400 22px/1.2 "Bodoni Moda",Georgia,serif;margin:0 0 6px}
+.lead{font-size:clamp(17px,1.5vw,19px);max-width:40em;margin:18px 0 0}
+.muted{color:var(--grey)}
+.band{padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,4vw,56px)}
+.band.tint{background:var(--bg2)}
+.arrow{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);text-decoration:none;padding:14px 22px;font-size:16px;border-radius:999px}
+.btn:hover{background:var(--klein)}
+.foot{border-top:1px solid var(--line);padding-top:22px;padding-bottom:40px;color:var(--grey);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Árbol */
+.tree{position:relative;aspect-ratio:1200/620;margin-top:clamp(12px,3vw,32px)}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tree .stroke{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.tree .sketch{fill:none;stroke:var(--ink);stroke-linecap:round;opacity:.28}
+.tree .leaf{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
+.tree .vein{stroke:var(--ink);stroke-width:1;opacity:.6}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.5,0,.2,1) forwards}
+.grow{opacity:0;transform-box:fill-box;transform-origin:center;animation:grow .6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes grow{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.root{position:absolute;left:13%;bottom:0;margin:0;font:italic 400 clamp(16px,1.8vw,22px)/1.2 "Bodoni Moda",Georgia,serif}
+.root small{display:block;font:13px "DM Sans",sans-serif;color:var(--grey);font-style:normal}
+.fruit{position:absolute;left:58.5%;right:0;display:grid;grid-template-columns:clamp(96px,11vw,160px) minmax(0,1fr);align-items:center;gap:clamp(14px,2vw,28px);text-decoration:none;transform:translateY(-50%);opacity:0;animation:fade .7s ease-out forwards}
+.fruit .disc{aspect-ratio:1;border-radius:50%;overflow:hidden;border:1.5px solid var(--ink);background:#fff;box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line)}
+.fruit .disc img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.fruit:hover .disc img,.fruit:focus-visible .disc img{transform:scale(1.08)}
+.fruit:hover .disc{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--klein)}
+.fruit .k{font-size:13px;color:var(--grey)}
+.fruit h3{font-size:clamp(20px,2.2vw,28px);margin:2px 0 4px}
+.fruit p{margin:0 0 8px;font-size:15px;line-height:1.5;max-width:26em}
+.fruit .arrow{font-size:14px}
+.fruit:hover .arrow{color:var(--klein)}
+@keyframes fade{from{opacity:0;transform:translateY(calc(-50% + 12px))}to{opacity:1;transform:translateY(-50%)}}
+
+/* Comparativa */
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-top:1px solid var(--line)}
+.cmp thead th{font:400 20px/1.2 "Bodoni Moda",Georgia,serif;border-top:0;padding-bottom:10px}
+.cmp thead th a{text-decoration:none}
+.cmp thead th a:hover{color:var(--klein)}
+.cmp tbody th{font-weight:500;width:18%;color:var(--grey);font-size:14px}
+
+/* Páginas de opción */
+.opt-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end}
+.opt-head .k{font-size:14px;color:var(--grey);margin:0 0 10px}
+.frame{margin-top:clamp(20px,3vw,36px);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(37,38,34,.45)}
+.frame .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--grey)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.frame .bar span{margin-left:10px}
+.frame video{width:100%;aspect-ratio:1280/800;background:var(--bg2)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:8px}
+.idea{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,64px)}
+.idea p{margin:0 0 14px;font-size:17px}
+.cta{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:26px 28px;background:var(--ink);color:var(--bg);border-radius:10px;margin-top:clamp(20px,3vw,32px)}
+.cta p{margin:0;flex:1 1 280px;font-size:17px}
+.cta .btn{background:var(--bg);color:var(--ink)}
+.cta .btn:hover{background:var(--klein);color:#fff}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:16px}
+.pager a{text-decoration:none}
+.pager a span{display:block;font-size:13px;color:var(--grey)}
+.pager a:hover{color:var(--klein)}
+
+@media (max-width:760px){
+  .tree{aspect-ratio:auto;padding-left:34px;border-left:0;display:grid;gap:30px;padding-top:6px}
+  .tree svg{display:none}
+  .tree::before{content:"";position:absolute;left:10px;top:20px;bottom:46px;width:2.5px;background:var(--ink);border-radius:2px}
+  .fruit{position:relative;left:auto;top:auto!important;transform:none;animation:none;opacity:1;grid-template-columns:96px minmax(0,1fr)}
+  .fruit::before{content:"";position:absolute;left:-24px;top:50%;width:22px;height:2px;background:var(--ink)}
+  .root{position:relative;left:auto;order:-1}
+  .opt-head,.idea,.cols{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .cmp thead{display:none}
+  .cmp tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}
+  .cmp th,.cmp td{border:0;padding:4px 0}
+  .cmp tbody th{width:auto;font-size:15px;color:var(--ink)}
+  .cmp td::before{content:attr(data-l) " · ";color:var(--grey);font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .draw{animation:none;stroke-dashoffset:0}
+  .grow,.fruit{animation:none;opacity:1}
+  .fruit .disc img{transition:none}
+}
