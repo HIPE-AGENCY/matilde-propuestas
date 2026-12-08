@@ -52,9 +52,11 @@ h3{font:400 22px/1.2 "Bodoni Moda",Georgia,serif;margin:0 0 6px}
 .fruit:hover .disc{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--klein)}
 .fruit .k{font-size:13px;color:var(--grey)}
 .fruit h3{font-size:clamp(20px,2.2vw,28px);margin:2px 0 4px}
-.fruit p{margin:0 0 8px;font-size:15px;line-height:1.5;max-width:26em}
+.fruit p{margin:0;font-size:15px;line-height:1.5;max-width:26em}
 .fruit .arrow{font-size:14px}
-.fruit:hover .arrow{color:var(--klein)}
+.fruit .go{font-family:"DM Sans",sans-serif;font-size:.7em;display:inline-block;transition:transform .3s}
+.fruit:hover h3,.fruit:focus-visible h3{color:var(--klein)}
+.fruit:hover .go{transform:translateX(4px)}
 @keyframes fade{from{opacity:0;transform:translateY(calc(-50% + 12px))}to{opacity:1;transform:translateY(-50%)}}
 
 /* Comparativa */
@@ -108,3 +110,7 @@ h3{font:400 22px/1.2 "Bodoni Moda",Georgia,serif;margin:0 0 6px}
   .grow,.fruit{animation:none;opacity:1}
   .fruit .disc img{transition:none}
 }
+.idea-text{font-size:clamp(17px,1.5vw,19px);max-width:40em;margin:clamp(22px,3vw,36px) 0 0}
+.next{margin:clamp(28px,4vw,48px) 0 clamp(40px,6vw,72px);padding-top:20px;border-top:1px solid var(--line);text-align:right;font-size:17px}
+.next a{text-decoration:none}
+.next a:hover{color:var(--klein)}
